@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 import csv
+import math
 import random
 import requests
 import time
@@ -248,20 +249,43 @@ def parse_def_logs(logs):
     return rows
 
 # 3. 竞技场装备总结
-def complete_equipment(equip):
+def _equipment_stat(prop, *, main=False):
+    if not isinstance(prop, dict):
+        return None
+    kind = prop.get('PropertyType')
+    primary, fallback = ('SValue', 'Value') if main else ('Value', 'SValue')
+    raw = prop.get(primary, prop.get(fallback))
+    if not isinstance(kind, str) or not kind.strip() or isinstance(raw, bool):
+        return None
+    try:
+        value = float(raw)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    if not math.isfinite(value) or value <= 0:
+        return None
+    return kind.strip(), value
+
+
+def _equipment_stats(equip):
     if not isinstance(equip, dict) or not isinstance(equip.get('_id'), dict):
-        return False
+        return None
     if not equip['_id'].get('$oid') or not equip.get('StaticID') or not equip.get('Set'):
-        return False
-    if not all(isinstance(equip.get(key), int) for key in ('LV', 'ClassLV')):
-        return False
+        return None
+    if not all(type(equip.get(key)) is int and equip[key] >= 0 for key in ('LV', 'ClassLV')):
+        return None
+    main = _equipment_stat(equip.get('MainProp'), main=True)
     subs = equip.get('SubProps')
     values = subs.get('SourceValues') if isinstance(subs, dict) else None
-    if not isinstance(values, list) or len(values) != 4:
-        return False
-    return all(isinstance(prop, dict) and prop.get('PropertyType')
-               and isinstance(prop.get('Value'), (int, float))
-               for prop in [equip.get('MainProp'), *values])
+    minimum = 4 if equip['LV'] >= 15 else max(1, equip['ClassLV'])
+    if not main or not isinstance(values, list) or not minimum <= len(values) <= 4:
+        return None
+    stats = [_equipment_stat(prop) for prop in values]
+    if None in stats:
+        return None
+    kinds = {kind for kind, _ in stats}
+    if len(kinds) != len(stats) or kinds <= {'HPValue', 'HPRate'}:
+        return None
+    return main, stats
 
 
 def analyze_pvp_equips(data, db_path=None):
@@ -294,7 +318,8 @@ def analyze_pvp_equips(data, db_path=None):
 
             # 3. Go through equipments
             for equip_type, equip in equip_map.items():
-                if not equip_type or not complete_equipment(equip):
+                stats = _equipment_stats(equip)
+                if not equip_type or not stats:
                     continue
                 equip_id = equip['_id']['$oid']
 
@@ -307,8 +332,8 @@ def analyze_pvp_equips(data, db_path=None):
                 if old_lv and new_lv <= old_lv[0]:
                     continue
 
-                main_prop = equip['MainProp']
-                subprops = equip['SubProps']['SourceValues']
+                main_prop, subprops = stats
+                subprops.extend([('', None)] * (4 - len(subprops)))
 
                 conn.execute('''
                     INSERT OR REPLACE INTO pvp_equips (
@@ -320,8 +345,8 @@ def analyze_pvp_equips(data, db_path=None):
                 ''', (
                     equip_id, cuid, player_name, equip_type,
                     equip['StaticID'], equip['Set'], equip['ClassLV'], new_lv,
-                    main_prop['PropertyType'], main_prop['Value'],
-                    *(value for prop in subprops for value in (prop['PropertyType'], prop['Value'])),
+                    *main_prop,
+                    *(value for prop in subprops for value in prop),
                 ))
 
     conn.commit()
