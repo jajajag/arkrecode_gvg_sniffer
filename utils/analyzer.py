@@ -248,6 +248,22 @@ def parse_def_logs(logs):
     return rows
 
 # 3. 竞技场装备总结
+def complete_equipment(equip):
+    if not isinstance(equip, dict) or not isinstance(equip.get('_id'), dict):
+        return False
+    if not equip['_id'].get('$oid') or not equip.get('StaticID') or not equip.get('Set'):
+        return False
+    if not all(isinstance(equip.get(key), int) for key in ('LV', 'ClassLV')):
+        return False
+    subs = equip.get('SubProps')
+    values = subs.get('SourceValues') if isinstance(subs, dict) else None
+    if not isinstance(values, list) or len(values) != 4:
+        return False
+    return all(isinstance(prop, dict) and prop.get('PropertyType')
+               and isinstance(prop.get('Value'), (int, float))
+               for prop in [equip.get('MainProp'), *values])
+
+
 def analyze_pvp_equips(data, db_path=None):
     db_path = data_path('data.db') if db_path is None else db_path
     import sqlite3
@@ -266,16 +282,20 @@ def analyze_pvp_equips(data, db_path=None):
     for item in data['PVPRankInfoList']:
         player_info = item['PlayerInfo']
         cuid = player_info['CUID']
-        player_name = player_info['Name']
+        player_name = player_info.get('Name')
+        if not player_name:
+            continue
 
-        role_map = item['PVPInfo']['DefenceTeam']['PositionRoleMap']
+        role_map = item['PVPInfo']['DefenceTeam'].get('PositionRoleMap') or {}
 
         # 2. Go through roles
         for role in role_map.values():
-            equip_map = role.get('EquipmentMap', {})
+            equip_map = (role or {}).get('EquipmentMap') or {}
 
             # 3. Go through equipments
             for equip_type, equip in equip_map.items():
+                if not equip_type or not complete_equipment(equip):
+                    continue
                 equip_id = equip['_id']['$oid']
 
                 new_lv = equip['LV']
@@ -288,9 +308,7 @@ def analyze_pvp_equips(data, db_path=None):
                     continue
 
                 main_prop = equip['MainProp']
-                # Pad subprops to ensure we have 4 entries
-                subprops = (equip.get('SubProps') or {}).get('SourceValues') or []
-                subprops = (subprops + [{}] * 4)[:4]
+                subprops = equip['SubProps']['SourceValues']
 
                 conn.execute('''
                     INSERT OR REPLACE INTO pvp_equips (
@@ -303,14 +321,7 @@ def analyze_pvp_equips(data, db_path=None):
                     equip_id, cuid, player_name, equip_type,
                     equip['StaticID'], equip['Set'], equip['ClassLV'], new_lv,
                     main_prop['PropertyType'], main_prop['Value'],
-                    subprops[0].get('PropertyType', ''),
-                    subprops[0].get('Value', 0),
-                    subprops[1].get('PropertyType', ''),
-                    subprops[1].get('Value', 0),
-                    subprops[2].get('PropertyType', ''),
-                    subprops[2].get('Value', 0),
-                    subprops[3].get('PropertyType', ''),
-                    subprops[3].get('Value', 0),
+                    *(value for prop in subprops for value in (prop['PropertyType'], prop['Value'])),
                 ))
 
     conn.commit()

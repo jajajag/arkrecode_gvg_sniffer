@@ -865,6 +865,7 @@
     "T_Item_Name_E0470": "残旧的披风",
     "T_Item_Name_E0471": "甜蜜私厨围裙",
     "T_Item_Name_E0472": "七彩霓虹鞭",
+    "T_Item_Name_E0473": "移动式安全区",
     "T_Item_Name_E0501": "一周年纪念戒指",
     "T_Item_Name_E0502": "1.5周年纪念项鍊",
     "T_Item_Name_E0503": "RTA2025S1纪念戒指",
@@ -1156,6 +1157,12 @@
     "T_Item_Name_E1194": "驯鹿的铃铛",
     "T_Item_Name_E1195": "驯鹿的前蹄",
     "T_Item_Name_E1196": "驯鹿的后蹄",
+    "T_Item_Name_E1201": "物理性沉默",
+    "T_Item_Name_E1202": "执法者的锁定",
+    "T_Item_Name_E1203": "执法者的制裁",
+    "T_Item_Name_E1204": "执法者的伪装",
+    "T_Item_Name_E1205": "执法者的保护",
+    "T_Item_Name_E1206": "执法者的突袭",
     "T_Item_Name_E2001": "慈爱的斗技者长枪",
     "T_Item_Name_E2002": "慈爱的斗技者头盔",
     "T_Item_Name_E2003": "慈爱的斗技者铠甲",
@@ -127940,6 +127947,10 @@
     },
     "GIFTFes2026MoonFes": {
       "ID": "GIFTFes2026MoonFes",
+      "Type": "Gift"
+    },
+    "GIFTFes2026Winter": {
+      "ID": "GIFTFes2026Winter",
       "Type": "Gift"
     },
     "GIFTSPCH3_1": {

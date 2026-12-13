@@ -2,6 +2,7 @@ import json
 import threading
 from utils.analyzer import analyze_gvg
 from utils.printer import print_report, print_rta_rooms
+from scripts.gvg_data import enemy_ids, query_cards
 
 flag = True
 
@@ -40,6 +41,13 @@ def process(flow):
                                req['data']['SessionID'],),
                          daemon=True).start()
         flag = False
+    elif req["route"] in ("PVPHandler.QueryPVPData", "PVPHandler.QueryRevengeEnemyData"):
+        params = req.get("data") or {}
+        if params.get("AID") and params.get("SessionID") and isinstance(data, dict):
+            cuids = enemy_ids(data, params.get("EnemyCUID"))
+            threading.Thread(target=query_cards,
+                             args=(params["AID"], params["SessionID"], cuids),
+                             daemon=True).start()
     elif req.get("route") == "RoomHandler.QueryRoomListByScene":
         threading.Thread(target=print_rta_rooms, args=(data,), daemon=True).start()
     else:

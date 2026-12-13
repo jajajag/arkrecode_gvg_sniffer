@@ -2,7 +2,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from .helper import calculate_role_stats, calculate_team_stats, data_path
 from .helper import equip_name, equip_parts, get_bond, get_role, get_set
-from .helper import prop_short
+from .helper import defence_teams, prop_short, team_roles
 import csv
 
 
@@ -73,8 +73,9 @@ def export_role(role, stats=None, hp_only=False):
     return row
 
 def export_team(team, hp_only=False):
-    team = team['PositionRoleMap']
-    roles = [team[i] for i in sorted(team.keys())]
+    roles = team_roles(team)
+    if not roles:
+        return []
     stats = calculate_team_stats(roles)
     rows = []
     for role, role_stats in zip(roles, stats):
@@ -82,23 +83,16 @@ def export_team(team, hp_only=False):
     return rows
 
 def export_player(player, hp_only=False):
-    # Player info
-    info = player['PlayerInfo']
-    player_cuid = info['CUID']
-    player_name = info['Name']
-    leader_name = get_role(info['LeaderSID'])
-
-    # Team data
-    team = player['DefenceTeamData']
-    first_rows = export_team(team['FirstTeam'], hp_only)
-    second_rows = export_team(team['SecondTeam'], hp_only)
-    first_rows[0]['UID'] = player_cuid
-    first_rows[0]['昵称'] = player_name
-    first_rows[0]['头像'] = leader_name
-    first_rows[0]['队伍'] = '上半'
-    second_rows[0]['队伍'] = '下半'
-
-    return first_rows + second_rows
+    rows = []
+    for label, team in defence_teams(player):
+        half = export_team(team, hp_only)
+        if half:
+            half[0]['队伍'] = label
+            rows.extend(half)
+    if rows:
+        info = player['PlayerInfo']
+        rows[0].update(UID=info['CUID'], 昵称=info['Name'], 头像=get_role(info['LeaderSID']))
+    return rows
 
 def export_report(data):
     rows = []

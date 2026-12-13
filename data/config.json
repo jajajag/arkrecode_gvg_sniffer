@@ -320,21 +320,21 @@
     ]
   },
   "catalog": {
-    "catalog_name": "catalog_116635",
-    "url": "https://erdpu.gzxhcjz.com/GamePatch/Android/catalog_116635.json"
+    "catalog_name": "catalog_116943",
+    "url": "https://erdpu.gzxhcjz.com/GamePatch/Android/catalog_116943.json"
   },
   "master_db": {
-    "catalog_name": "catalog_116635",
+    "catalog_name": "catalog_116943",
     "files": [
       {
-        "path": "data/staticdata/catalog_116635/staticdata_5b20f0cfb9e88640fc0f9b97f8347d5d.bundle",
-        "size": 2692129,
-        "mtime_ns": 1795845290385739200
+        "path": "data/staticdata/catalog_116943/staticdata_53c358fca3a98e8459d7e130bb5a2754.bundle",
+        "size": 2694053,
+        "mtime_ns": 1796976709126701500
       },
       {
-        "path": "data/staticdata/catalog_116635/text_1ef471c8dda2d2e2155b1677e448a803.bundle",
-        "size": 35566747,
-        "mtime_ns": 1795845289525793100
+        "path": "data/staticdata/catalog_116943/text_fca31195837e32268671916daa03a12e.bundle",
+        "size": 35597260,
+        "mtime_ns": 1796976707072028600
       }
     ]
   }

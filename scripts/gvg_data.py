@@ -40,8 +40,8 @@ def collect_gvg_data(aid, session_id, cuid, week):
     except Exception:
         print('查询失败：排名可能在结算中！')
         return
-    analyze_pvp_equips(data)
-    print('装备数据更新完成！')
+    ranks = data.get('PVPRankInfoList') or []
+    query_cards(aid, session_id, [player_id(row) for row in ranks[:100]], show=False)
 
     try:
         rank_data = send({
@@ -110,23 +110,40 @@ def choose_searched_player(players):
     return None
 
 
-def save_player_card_pvp_equips(data):
-    if not isinstance(data, dict):
-        print('未找到可保存的JJC防守装备。')
-        return
-    pvp_info = data.get('PVPInfo')
-    support_data = data.get('BattleSupportData')
-    player_info = (support_data or {}).get('PlayerInfo') or data.get('PlayerInfo')
-    defence_team = (pvp_info or {}).get('DefenceTeam')
-    if not player_info or not defence_team:
-        print('未找到可保存的JJC防守装备。')
-        return
-    analyze_pvp_equips({
-        'PVPRankInfoList': [{
-            'PlayerInfo': player_info,
-            'PVPInfo': pvp_info,
-        }],
-    })
+def player_id(row):
+    return ((row or {}).get('PlayerInfo') or {}).get('CUID')
+
+
+def enemy_ids(data, enemy_cuid=None):
+    if enemy_cuid or 'PVPData' not in data:
+        return [player_id(data) or enemy_cuid]
+    enemies = (data.get('PVPData') or {}).get('EnemyList') or []
+    return [player_id(row) for row in enemies]
+
+
+def query_cards(aid, session_id, cuids, show=True):
+    targets = {str(uid): uid for uid in cuids if uid}
+    teams = []
+    for index, cuid in enumerate(targets.values(), 1):
+        print(f'查询JJC名片 {index}/{len(targets)}（{cuid}）')
+        try:
+            card = query_player_card(aid, session_id, cuid)
+            info = (card.get('BattleSupportData') or {}).get('PlayerInfo') or card.get('PlayerInfo')
+            pvp = card.get('PVPInfo') or {}
+            if not info or str(info.get('CUID')) != str(cuid) or not pvp.get('DefenceTeam'):
+                print(f'未找到匹配的JJC防守数据：{cuid}')
+                continue
+            teams.append({'PlayerInfo': info, 'PVPInfo': pvp})
+        except Exception:
+            print(f'玩家名片查询失败：{cuid}')
+            continue
+        if show:
+            try:
+                print_report(card)
+            except (KeyError, TypeError, AttributeError, ValueError):
+                print(f'名片数据不完整，无法显示：{cuid}')
+    if teams:
+        analyze_pvp_equips({'PVPRankInfoList': teams})
 
 
 def query_player_pvp_info(aid, session_id):
@@ -145,14 +162,7 @@ def query_player_pvp_info(aid, session_id):
         if not player:
             return
         cuid = player['CUID']
-    try:
-        print('正在查询玩家JJC信息...')
-        data = query_player_card(aid, session_id, cuid)
-    except Exception:
-        print('玩家JJC查询失败！')
-        return
-    print_report(data)
-    save_player_card_pvp_equips(data)
+    query_cards(aid, session_id, [cuid])
 
 
 def query_pvp_defence(aid, session_id):
@@ -167,19 +177,18 @@ def query_pvp_defence(aid, session_id):
     except Exception:
         print('JJC查询失败！')
         return
-    print_report(data)
+    opponents = enemy_ids(data)
     revenge_logs = [
-        log for log in data['PVPData']['PVPLogList']
-        if log['CanRevengeBattle']
+        log for log in (data.get('PVPData') or {}).get('PVPLogList') or []
+        if log.get('CanRevengeBattle') and player_id(log)
     ]
     if not revenge_logs:
         print('没有可复仇的对象！')
-        return
     for index, log in enumerate(revenge_logs, 1):
         print(f'-----可复仇对象 {index}/{len(revenge_logs)}-----')
         enemy_cuid = log['PlayerInfo']['CUID']
         try:
-            print_report(send({
+            revenge = send({
                 'data': {
                     'EnemyCUID': enemy_cuid,
                     'LogID': log['_id']['$oid'],
@@ -187,9 +196,11 @@ def query_pvp_defence(aid, session_id):
                     'SessionID': session_id,
                 },
                 'route': 'PVPHandler.QueryRevengeEnemyData',
-            }))
+            })
+            opponents.extend(enemy_ids(revenge, enemy_cuid))
         except Exception:
             print(f'复仇查询失败：{enemy_cuid}')
+    query_cards(aid, session_id, opponents)
 
 
 def login_context():

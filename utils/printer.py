@@ -1,6 +1,6 @@
 from collections import Counter
 from .helper import calculate_role_stats, calculate_team_stats, equip_parts
-from .helper import get_bond, get_role, get_set
+from .helper import defence_teams, get_bond, get_role, get_set, team_roles
 
 
 def role_sets(equip_map):
@@ -46,8 +46,9 @@ def print_role(role, stats=None, hp_only=False):
     print(f'{name}：{desc}({role_stats(stats, hp_only)})')
 
 def print_team(team, hp_only=False):
-    roles = [team['PositionRoleMap'][i] \
-            for i in sorted(team['PositionRoleMap'].keys())]
+    roles = team_roles(team)
+    if not roles:
+        return
     stats = calculate_team_stats(roles)
     for role, role_stats in zip(roles, stats):
         print_role(role, role_stats, hp_only)
@@ -67,11 +68,9 @@ def print_player(index, player, hp_only=False):
                 + (f', GID: {gid}' if gid else ''))
 
     if 'DefenceTeamData' in player:
-        team = player['DefenceTeamData']
-        print('[上半]')
-        print_team(team['FirstTeam'], hp_only)
-        print('[下半]')
-        print_team(team['SecondTeam'], hp_only)
+        for label, team in defence_teams(player):
+            print(f'[{label}]')
+            print_team(team, hp_only)
     elif 'BattleSupportData' in player:
         print('-----防守队伍-----')
         print_team(player['PVPInfo']['DefenceTeam'], hp_only)
@@ -79,7 +78,7 @@ def print_player(index, player, hp_only=False):
         for item in (player['BattleSupportData'].get('RoleDataList') or []):
             print_role(item['Role'], hp_only=hp_only)
     else:
-        print_team(player['TeamData'], hp_only)
+        print_team(player.get('TeamData'), hp_only)
 
 def print_report(data):
     if 'GuildWarData' in data:
@@ -89,7 +88,7 @@ def print_report(data):
         else:
             plist = data['GuildWarData']['MyCampData']['PlayerInfoList']
             hp_only = False
-        for i, player in enumerate(plist, 1):
+        for i, player in enumerate(filter(defence_teams, plist), 1):
             print_player(i, player, hp_only)
     elif 'PVPData' in data:
         for i, player in enumerate(data['PVPData']['EnemyList'], 1):

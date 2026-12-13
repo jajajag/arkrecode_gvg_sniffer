@@ -359,6 +359,20 @@ def calculate_role_stats(role, team_bonus=None):
     stats['CriticalDamageRate'] = min(stats.get('CriticalDamageRate', 0), 3.5)
     return stats
 
+def team_roles(team):
+    positions = team.get('PositionRoleMap') if isinstance(team, dict) else None
+    if not isinstance(positions, dict):
+        return []
+    return [positions[i] for i in sorted(positions) if positions[i]]
+
+
+def defence_teams(player):
+    defence = player.get('DefenceTeamData') or {}
+    return [(label, defence[key]) for key, label in
+            (('FirstTeam', '上半'), ('SecondTeam', '下半'))
+            if team_roles(defence.get(key))]
+
+
 def calculate_team_stats(roles):
     bonuses = team_bonuses(roles)
     return [calculate_role_stats(role, bonuses.get(i))
