@@ -1,13 +1,4 @@
-from pathlib import Path
-import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from utils.login_helper import (  # noqa: E402
-    choose_account, load_accounts, login_account, send,
-)
+from utils.login_helper import send
 
 
 QUEST_BATCH_SIZE = 10
@@ -157,14 +148,5 @@ def claim_all_mails(login_data):
     print('邮箱奖励领取完成。')
 
 
-def main(login_data=None):
-    if login_data is None:
-        accounts = load_accounts()
-        acc_idx = choose_account(accounts)
-        print(f'当前账号：{accounts[acc_idx].get("Name")}')
-        login_data = login_account(accounts, acc_idx)
+def main(login_data):
     claim_all_quests(login_data)
-
-
-if __name__ == '__main__':
-    main()

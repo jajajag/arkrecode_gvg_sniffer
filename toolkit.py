@@ -208,7 +208,6 @@ def run_dispatched_quests(aid, session_id, d_quests):
             payload_reward['data']['QuestStaticID'] = quest_id
             reward_data = send(payload_reward)
             hero_ids = reward_data['FinishedQuest']['DispatchedHeroIDs']
-            #hero_ids = d_quests[quest_id]['DispatchedHeroIDs']
             payload_dispatch['data']['Quest']['StaticID'] = quest_id
             payload_dispatch['data']['Quest']['DispatchedHeroIDs'] = hero_ids
             send(payload_dispatch)
@@ -545,7 +544,6 @@ def run_rainbow(aid, session_id, login_data):
                     found.append({
                         'description': description,
                         'item_index': item_index,
-                        #'record_id': equip['Equipment']['_id']['$oid']
                     })
             if found:
                 print(*(item['description'] for item in found), sep='\n')
@@ -569,7 +567,6 @@ def run_rainbow(aid, session_id, login_data):
                 payload_buy = {
                     'data': {
                         'Record': {
-                            #'_id': selected['record_id'],
                             'StaticID': 'RainbowStarSourceBox10',
                         },
                         'Count': 1,

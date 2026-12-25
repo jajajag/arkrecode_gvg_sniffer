@@ -1,13 +1,4 @@
-from pathlib import Path
-import sys
-
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from utils.login_helper import (  # noqa: E402
-    choose_account, load_accounts, login_account, send,
-)
+from utils.login_helper import send
 
 
 VOTE_ACTIVITY_ID = 'Vote02'
@@ -59,17 +50,3 @@ def prompt_and_vote(login_data):
         print(f'投票失败：{exc}')
         return 1
     return 0
-
-
-def main():
-    accounts = load_accounts()
-    acc_idx = choose_account(accounts)
-    print(f'当前账号：{accounts[acc_idx].get("Name")}')
-    print('登录中...')
-    login_data = login_account(accounts, acc_idx)
-    print('登录成功！')
-    return prompt_and_vote(login_data)
-
-
-if __name__ == '__main__':
-    raise SystemExit(main())

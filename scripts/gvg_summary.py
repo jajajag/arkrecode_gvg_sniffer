@@ -6,9 +6,7 @@ import time
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
-from pathlib import Path
 
-sys.path.append(str(Path(__file__).resolve().parents[1]))
 from utils.helper import data_path, get_role
 
 DEFAULT_RECENT_DAYS = 14
@@ -278,8 +276,8 @@ def write_summary(rounds, guild, output, lineup_limit):
             ])
 
 
-def main(argv=None):
-    args = parse_args(sys.argv[1:] if argv is None else argv)
+def main(argv):
+    args = parse_args(argv)
     guild_query = ' '.join(args.guild).strip()
 
     try:
@@ -312,7 +310,3 @@ def main(argv=None):
         write_summary(rounds, guild, output, args.lineups)
     print(f'已输出: {output_path}')
     return 0
-
-
-if __name__ == '__main__':
-    raise SystemExit(main())

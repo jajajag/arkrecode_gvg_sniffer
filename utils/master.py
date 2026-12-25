@@ -502,8 +502,3 @@ def ensure_master_db(bulletin=None):
             print(f'master.db 下载失败，继续使用现有数据：{exc}')
         else:
             raise
-
-def connect_master():
-    if not MASTER_DB.exists():
-        return None
-    return sqlite3.connect(MASTER_DB)

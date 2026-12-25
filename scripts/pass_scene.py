@@ -1,19 +1,10 @@
-from pathlib import Path
 import sqlite3
-import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from utils.login_helper import (  # noqa: E402
-    choose_account, load_accounts, login_account, run_bulletin, send,
-)
-from utils.battle_runner import (  # noqa: E402
+from utils.login_helper import send
+from utils.battle_runner import (
     MASTER_DB, choose_login_team, login_teams, run_auto_battles,
 )
-from utils.master import ensure_master_db  # noqa: E402
-from utils.battle_support import choose_support  # noqa: E402
+from utils.battle_support import choose_support
 
 
 # 一键通关层数上限，后续版本开放新层数时只需修改这里。
@@ -207,17 +198,7 @@ def run_line(label, scene_ids, aid, session_id, direct_team, battle_team,
     return True
 
 
-def main(login_data=None):
-    if login_data is None:
-        bulletin = run_bulletin()
-        ensure_master_db(bulletin)
-        accounts = load_accounts()
-        acc_idx = choose_account(accounts)
-        print(f'当前账号：{accounts[acc_idx].get("Name")}')
-        print('登录中...')
-        login_data = login_account(accounts, acc_idx, bulletin)
-        print('登录成功！')
-
+def main(login_data):
     mode = choose_mode()
     if mode is None:
         return
@@ -258,7 +239,3 @@ def main(login_data=None):
             return
 
     print(f'{MODE_LABELS[mode]}处理完成。')
-
-
-if __name__ == '__main__':
-    main()

@@ -11,37 +11,6 @@ def require_data_db():
     return False
 
 
-def run_hidden_tools(aid, session_id):
-    from scripts import gvg_data, pvp_speed
-
-    actions = {
-        '1': ('查询对手GVG信息',
-              lambda: gvg_data.query_gvg_defence(aid, session_id)),
-        '2': ('查询对手JJC信息',
-              lambda: gvg_data.query_pvp_defence(aid, session_id)),
-        '3': ('查询玩家JJC信息',
-              lambda: gvg_data.query_player_pvp_info(aid, session_id)),
-        '4': ('查询玩家速度', None),
-    }
-    while True:
-        print('[隐藏工具集]')
-        print('0. 返回小众变态工具集')
-        for key, (label, _) in actions.items():
-            print(f'{key}. {label}')
-        choice = input('> ').strip()
-        if choice == '0':
-            return
-        if choice == '4':
-            if require_data_db():
-                name = input('请输入玩家名称：').strip()
-                if name:
-                    pvp_speed.main([name])
-            continue
-        action = actions.get(choice)
-        if action:
-            action[1]()
-
-
 def run_other_tools(login_data, accounts=None, acc_idx=None):
     from scripts import (
         claim_rewards, db_to_csv, gvg_data, gvg_defence, gvg_summary,
@@ -51,7 +20,6 @@ def run_other_tools(login_data, accounts=None, acc_idx=None):
     aid = login_data['Info']['_id']['$oid']
     session_id = login_data['SessionID']
     cuid = login_data['Info']['CUID']
-    week = login_data['PVPData']['PVPRankInfo']['RankWeek']
 
     while True:
         print('[小众变态工具集]')
@@ -69,10 +37,8 @@ def run_other_tools(login_data, accounts=None, acc_idx=None):
 
         if choice == '0':
             return
-        if choice == '114514':
-            run_hidden_tools(aid, session_id)
-        elif choice == '1':
-            gvg_data.collect_gvg_data(aid, session_id, cuid, week)
+        if choice == '1':
+            gvg_data.collect_gvg_data(aid, session_id, cuid)
         elif choice == '2':
             if not require_data_db():
                 continue

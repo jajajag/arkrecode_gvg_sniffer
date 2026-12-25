@@ -8,7 +8,6 @@ import secrets
 import socket
 import struct
 import subprocess
-import sys
 import tempfile
 import time
 from urllib.parse import urlparse
@@ -457,22 +456,3 @@ def capture_login(timeout=300):
             proc.terminate()
 
     raise TimeoutError('等待登录超时')
-
-
-def print_login_payload(payload):
-    print(f'userId: {payload.get("userId")}')
-    print(f'refreshToken: {payload.get("refreshToken")}')
-    print(f'DeviceID: {payload.get("DeviceID")}')
-
-
-def main():
-    try:
-        print_login_payload(capture_login())
-    except Exception as exc:
-        print(f'登录失败：{exc}', file=sys.stderr)
-        return 1
-    return 0
-
-
-if __name__ == '__main__':
-    raise SystemExit(main())

@@ -2467,7 +2467,7 @@
       "HP": "0.9185483871",
       "Attack": "1.5805921053",
       "Defence": "0.868719611",
-      "Speed": "1.2",
+      "Speed": "1.25",
       "CriticalRate": "1",
       "CriticalDamageRate": "1",
       "EffectHitRate": "0",
@@ -3266,7 +3266,7 @@
       "SelfImprint": "5S_Self_AttackRate",
       "HP": "0.8288306452",
       "Attack": "1.7598684211",
-      "Defence": "1.1588330632",
+      "Defence": "1.3209076175",
       "Speed": "1.08",
       "CriticalRate": "1",
       "CriticalDamageRate": "1",
@@ -34530,6 +34530,10 @@
     },
     "314": {
       "ID": "314",
+      "Name": "T_Item_Name_305"
+    },
+    "315": {
+      "ID": "315",
       "Name": "T_Item_Name_305"
     },
     "EC11": {
@@ -84829,7 +84833,7 @@
     },
     "H005S3": {
       "ID": "H005S3",
-      "PassiveProp.DynamicField1": "",
+      "PassiveProp.DynamicField1": "EffectHitRate#0.3",
       "PassiveProp.DynamicField2": "",
       "PassiveProp.DynamicField3": ""
     },
@@ -89336,7 +89340,7 @@
     "H601S3": {
       "ID": "H601S3",
       "PassiveProp.DynamicField1": "Fun#{Trigger:\"AnyAllyAfterSkill\",Fun:\"AddTime\",TargetCamp:\"My\",Target:\"Self\",Value:0.2,Conditions:[{CheckFun:\"CheckSkillCooldown\",CheckID:\"H601S3\"},{Who:\"TriggerSource\",CheckFun:\"IsNoDamageSkill\"}]}",
-      "PassiveProp.DynamicField2": "",
+      "PassiveProp.DynamicField2": "CriticalRate#0.3",
       "PassiveProp.DynamicField3": ""
     },
     "H602S1": {
@@ -124809,6 +124813,10 @@
       "ID": "ActivitySummonComboH148H151H167",
       "Type": "SummonPickUp"
     },
+    "PUSummonH005H180H601": {
+      "ID": "PUSummonH005H180H601",
+      "Type": "SummonPickUp"
+    },
     "AcyivitySummonH001": {
       "ID": "AcyivitySummonH001",
       "Type": "SummonPickUp"
@@ -127951,6 +127959,10 @@
     },
     "GIFTFes2026Winter": {
       "ID": "GIFTFes2026Winter",
+      "Type": "Gift"
+    },
+    "GIFTFes2027NewYear": {
+      "ID": "GIFTFes2027NewYear",
       "Type": "Gift"
     },
     "GIFTSPCH3_1": {

@@ -1,15 +1,7 @@
 from datetime import datetime, time as dt_time, timedelta, timezone
-from pathlib import Path
-import sys
 import time
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from utils.login_helper import (  # noqa: E402
-    choose_account, load_accounts, login_account, send,
-)
+from utils.login_helper import login_account, send
 
 BEIJING = timezone(timedelta(hours=8), 'Asia/Shanghai')
 RETRY_INTERVAL = 10 * 60
@@ -83,12 +75,7 @@ def claim_reward(accounts, acc_idx, item_static_id):
     send(payload_reward)
 
 
-def main(accounts=None, acc_idx=None):
-    if accounts is None:
-        accounts = load_accounts()
-    if acc_idx is None:
-        acc_idx = choose_account(accounts)
-        print(f'当前账号：{accounts[acc_idx].get("Name")}')
+def main(accounts, acc_idx):
     reward_name, item_static_id = choose_reward()
     print(f'已选择：{reward_name}')
 
@@ -111,7 +98,3 @@ def main(accounts=None, acc_idx=None):
             time.sleep((next_try - now).total_seconds())
 
     print('已到北京时间周一 08:00，停止尝试。')
-
-
-if __name__ == '__main__':
-    main()

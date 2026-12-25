@@ -1,12 +1,9 @@
 import itertools
 import sqlite3
-import sys
 import time
 import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass
-from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parents[1]))
 from utils.helper import data_path, get_role, resolve_role_ids
 
 RECENT_DAYS = 90
@@ -185,9 +182,8 @@ def print_meta(rounds, target):
     print_table(['排名', '进攻阵容', '场次', '进攻胜率', '掉人概率'],
                 attack_rows)
 
-def main(argv=None):
-    queries = sys.argv[1:] if argv is None else argv
-    if len(queries) != 3:
+def main(argv):
+    if len(argv) != 3:
         print('用法: python3 scripts/gvg_defence.py <角色1> <角色2> <角色3>')
         print('示例: python3 scripts/gvg_defence.py 彼岸花 空 "Aoi Hinamori"')
         return 1
@@ -204,12 +200,9 @@ def main(argv=None):
             conn.close()
     known_role_ids = {role_id for row in rounds \
             for role_id in (*row.atk, *row.defense)}
-    target_role_ids = resolve_role_ids(queries, known_role_ids)
+    target_role_ids = resolve_role_ids(argv, known_role_ids)
     if target_role_ids is None:
         return 1
     target = sorted_team(target_role_ids)
     print_meta(rounds, target)
     return 0
-
-if __name__ == '__main__':
-    raise SystemExit(main())

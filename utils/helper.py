@@ -54,19 +54,6 @@ EQUIP_KEYS = {
     'Ring': 'UI_Equip_Ring',
     'Shoes': 'UI_Equip_Boots',
 }
-PROP_KEYS = {
-    'AttackRate': 'UI_Equip_Attributes_AttackRate',
-    'AttackValue': 'UI_Equip_Attack',
-    'CriticalDamageRate': 'UI_PropertyCriticalDamage',
-    'CriticalRate': 'UI_Equip_Critical',
-    'DefenceRate': 'UI_Guild_Defense',
-    'DefenceValue': 'UI_Guild_Defense',
-    'EffectHitRate': 'UI_PropertyEffectHit',
-    'HPValue': 'UI_Equip_Health',
-    'HPRate': 'UI_Equip_Health',
-    'ResistanceRate': 'UI_PropertyResistance',
-    'SpeedValue': 'UI_PropertySpeed',
-}
 
 def num(value, default=0):
     try:
@@ -148,32 +135,8 @@ def resolve_role_ids(queries, role_ids=None):
 def get_bond(bond_id):
     return chs(master().get('items', {}).get(bond_id, {}).get('Name')) or bond_id
 
-def equip_name(part):
-    return chs(EQUIP_KEYS.get(part)) or part
-
 def equip_parts():
     return tuple(EQUIP_KEYS)
-
-def prop_short(prop):
-    if prop == 'CriticalDamageRate':
-        return '爆'
-    if prop == 'CriticalRate':
-        return '暴'
-    if prop == 'EffectHitRate':
-        return '命'
-    if prop == 'ResistanceRate':
-        return '抗'
-    if prop == 'SpeedValue':
-        return '速'
-    name = (chs(PROP_KEYS.get(prop)) or prop).replace('(%)', '').replace(
-            '（%）', '').replace(' ', '')
-    if '攻击' in name:
-        return '攻'
-    if '防御' in name:
-        return '防'
-    if '生命' in name:
-        return '生'
-    return name[:1] if name else prop
 
 def get_set(set_id):
     row = master().get('equipment_sets', {}).get(set_id)
@@ -377,18 +340,6 @@ def calculate_team_stats(roles):
     bonuses = team_bonuses(roles)
     return [calculate_role_stats(role, bonuses.get(i))
             for i, role in enumerate(roles)]
-
-def format_role_stats(stats):
-    return (
-        f'生命{round(stats.get("HP", 0))} '
-        f'攻击{round(stats.get("Attack", 0))} '
-        f'防御{round(stats.get("Defence", 0))} '
-        f'速度{round(stats.get("Speed", 0))} '
-        f'暴击{round(stats.get("CriticalRate", 0) * 100)}% '
-        f'暴伤{round(stats.get("CriticalDamageRate", 0) * 100)}% '
-        f'命中{round(stats.get("EffectHitRate", 0) * 100)}% '
-        f'抗性{round(stats.get("ResistanceRate", 0) * 100)}%'
-    )
 
 def walk(value):
     if isinstance(value, dict):

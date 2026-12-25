@@ -1,8 +1,27 @@
 import json
 import threading
 from utils.analyzer import analyze_gvg
+from utils.battle_support import query_player_card
 from utils.printer import print_report, print_rta_rooms
-from scripts.gvg_data import enemy_ids, query_cards
+
+
+def player_id(row):
+    return ((row or {}).get('PlayerInfo') or {}).get('CUID')
+
+
+def enemy_ids(data, enemy_cuid=None):
+    if enemy_cuid or 'PVPData' not in data:
+        return [player_id(data) or enemy_cuid]
+    enemies = (data.get('PVPData') or {}).get('EnemyList') or []
+    return [player_id(row) for row in enemies]
+
+
+def query_cards(aid, session_id, cuids):
+    for cuid in dict.fromkeys(uid for uid in cuids if uid):
+        try:
+            print_report(query_player_card(aid, session_id, cuid))
+        except Exception:
+            print(f'玩家名片查询失败：{cuid}')
 
 flag = True
 

@@ -1,10 +1,7 @@
-import argparse
 import csv
 import sqlite3
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
-sys.path.append(str(Path(__file__).resolve().parents[1]))
 from utils.helper import data_path, get_role
 
 FIELDNAMES = [
@@ -68,6 +65,3 @@ def db_to_csv(db_path=None, filename=None):
         w.writerows(rows)
 
     print(f'Saved: {filename} (rows={len(rows)})')
-
-if __name__ == '__main__':
-    db_to_csv()
